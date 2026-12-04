@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Heart } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { FAVORITES_STORAGE_KEY, parseFavorites, readFavorites, saveFavorites, toggleFavorite } from "@/lib/favorites";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,6 +36,10 @@ const adhkar = [
   "اللَّهُمَّ ارْزُقْنَا رَاحَةَ الْبَالِ وَطُمَأْنِينَةَ الْقَلْبِ.",
 ];
 
+// Keep these identifiers stable when adding or reordering reading content.
+const entries = adhkar.map((text, index) => ({ id: `dhikr-${index + 1}`, text }));
+const validFavoriteIds = entries.map((entry) => entry.id);
+
 function IslamicStar({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -58,6 +65,40 @@ function GeometricBackground() {
 }
 
 function Index() {
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
+  const [storageError, setStorageError] = useState(false);
+
+  useEffect(() => {
+    try {
+      setFavorites(readFavorites(window.localStorage, validFavoriteIds));
+    } catch {
+      setStorageError(true);
+    }
+    setStorageReady(true);
+    function syncFavorites(event: StorageEvent) {
+      if (event.key === FAVORITES_STORAGE_KEY || event.key === null) {
+        setFavorites(parseFavorites(event.newValue, validFavoriteIds));
+      }
+    }
+    window.addEventListener("storage", syncFavorites);
+    return () => window.removeEventListener("storage", syncFavorites);
+  }, []);
+
+  function handleFavorite(id: string) {
+    const next = toggleFavorite(favorites, id);
+    try {
+      saveFavorites(window.localStorage, next);
+      setFavorites(next);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  const visibleEntries = favoritesOnly ? entries.filter((entry) => favorites.includes(entry.id)) : entries;
+
   return (
     <div className="remembrance-page" dir="rtl">
       <GeometricBackground />
@@ -82,11 +123,35 @@ function Index() {
             <h2 id="adhkar-heading">أذكارٌ وأدعية</h2>
             <p>أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
           </div>
+          <div className="favorites-toolbar" role="group" aria-label="عرض الأذكار">
+            <Button variant="readingTab" aria-pressed={!favoritesOnly} onClick={() => setFavoritesOnly(false)}>جميع الأذكار</Button>
+            <Button variant="readingTab" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(true)}>
+              <Heart aria-hidden="true" /> المفضلة <span className="favorites-count">{favorites.length.toLocaleString("ar")}</span>
+            </Button>
+          </div>
+          {storageError && <p className="favorites-message" role="alert">تعذّر حفظ المفضلة. يرجى السماح بالتخزين في هذا المتصفح والمحاولة مجددًا.</p>}
+          {favoritesOnly && visibleEntries.length === 0 && (
+            <div className="favorites-empty" role="status">
+              <Heart aria-hidden="true" />
+              <p>لا توجد أذكار في المفضلة بعد.</p>
+              <Button variant="link" onClick={() => setFavoritesOnly(false)}>جميع الأذكار</Button>
+            </div>
+          )}
           <ul className="adhkar-grid">
-            {adhkar.map((dhikr) => (
-              <li className="dhikr" key={dhikr}>
+            {visibleEntries.map(({ id, text }) => (
+              <li className="dhikr" key={id}>
                 <svg className="dhikr-marker" viewBox="0 0 10 10" aria-hidden="true"><path d="m5 0 5 5-5 5-5-5Z" fill="currentColor" /></svg>
-                <p>{dhikr}</p>
+                <p>{text}</p>
+                <Button
+                  className="favorite-button"
+                  variant="favorite"
+                  size="icon"
+                  disabled={!storageReady}
+                  aria-pressed={favorites.includes(id)}
+                  aria-label={`${favorites.includes(id) ? "إزالة من المفضلة" : "حفظ في المفضلة"}: ${text}`}
+                  title={favorites.includes(id) ? "إزالة من المفضلة" : "حفظ في المفضلة"}
+                  onClick={() => handleFavorite(id)}
+                ><Heart aria-hidden="true" strokeWidth={1.4} /></Button>
               </li>
             ))}
           </ul>

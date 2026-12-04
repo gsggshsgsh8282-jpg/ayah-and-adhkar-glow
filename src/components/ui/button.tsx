@@ -16,6 +16,8 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        favorite: "text-muted-foreground hover:text-primary hover:bg-accent aria-pressed:text-primary [&[aria-pressed=true]_svg]:fill-primary",
+        readingTab: "text-muted-foreground hover:text-primary aria-pressed:text-primary aria-pressed:border-primary border-b border-transparent rounded-none",
       },
       size: {
         default: "h-9 px-4 py-2",

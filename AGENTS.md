@@ -31,3 +31,4 @@ use the editor.
 
 - Keep the public reading experience in the index route with route-owned metadata; this keeps the single-page site shareable and avoids unnecessary navigation.
 - Define visual styles and semantic color tokens in src/styles.css; use lightweight inline geometric ornaments rather than image downloads for decoration.
+- Store anonymous reading favorites in browser-local storage with stable content identifiers, read only after hydration, and catch storage failures; this supports return visits without accounts or collecting visitor data.
