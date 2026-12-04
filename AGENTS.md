@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the public reading experience in the index route with route-owned metadata; this keeps the single-page site shareable and avoids unnecessary navigation.
+- Define visual styles and semantic color tokens in src/styles.css; use lightweight inline geometric ornaments rather than image downloads for decoration.
