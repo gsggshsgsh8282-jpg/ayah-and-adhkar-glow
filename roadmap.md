@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add a copy control to every dhikr in all-adhkar and favorites views with success and failure feedback.
+- [x] Verify exact clipboard contents on mobile and desktop and run clipboard and regression tests.
+
 - [x] Add per-dhikr favorite controls, a favorites filter, and browser-local saving without accounts.
 - [x] Verify saving, reloading, filtering, removal, and empty states on mobile and desktop; run favorites and routing tests.
 

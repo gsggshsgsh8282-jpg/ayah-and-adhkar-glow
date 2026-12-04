@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CopyDhikrButton } from "@/components/copy-dhikr-button";
 import { FAVORITES_STORAGE_KEY, parseFavorites, readFavorites, saveFavorites, toggleFavorite } from "@/lib/favorites";
 
 export const Route = createFileRoute("/")({
@@ -142,8 +143,9 @@ function Index() {
               <li className="dhikr" key={id}>
                 <svg className="dhikr-marker" viewBox="0 0 10 10" aria-hidden="true"><path d="m5 0 5 5-5 5-5-5Z" fill="currentColor" /></svg>
                 <p>{text}</p>
+                <div className="dhikr-actions">
                 <Button
-                  className="favorite-button"
+                  className="dhikr-action-button"
                   variant="favorite"
                   size="icon"
                   disabled={!storageReady}
@@ -152,6 +154,8 @@ function Index() {
                   title={favorites.includes(id) ? "إزالة من المفضلة" : "حفظ في المفضلة"}
                   onClick={() => handleFavorite(id)}
                 ><Heart aria-hidden="true" strokeWidth={1.4} /></Button>
+                <CopyDhikrButton text={text} />
+                </div>
               </li>
             ))}
           </ul>

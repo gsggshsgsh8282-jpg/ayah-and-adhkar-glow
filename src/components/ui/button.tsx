@@ -18,6 +18,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         favorite: "text-muted-foreground hover:text-primary hover:bg-accent aria-pressed:text-primary [&[aria-pressed=true]_svg]:fill-primary",
         readingTab: "text-muted-foreground hover:text-primary aria-pressed:text-primary aria-pressed:border-primary border-b border-transparent rounded-none",
+        readingAction: "text-muted-foreground hover:text-primary hover:bg-accent data-[copied=true]:text-primary",
       },
       size: {
         default: "h-9 px-4 py-2",
